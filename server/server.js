@@ -7,6 +7,8 @@ import morgan from 'morgan';
 import connectDB from './config/db.js';
 import authRoutes from './routes/authRoutes.js';
 import userRoutes from './routes/userRoutes.js';
+import loopRoutes from './routes/loopRoutes.js';
+import feedRoutes from './routes/feedRoutes.js';
 
 dotenv.config();
 
@@ -31,6 +33,8 @@ app.use(cors({
 // Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
+app.use('/api/loops', loopRoutes);
+app.use('/api/feed', feedRoutes);
 
 // Base route
 app.get('/', (req, res) => {

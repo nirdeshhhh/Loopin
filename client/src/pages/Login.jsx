@@ -1,14 +1,18 @@
+/**
+ * Login page — glassmorphism card with animated gradient background.
+ */
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate, Link } from 'react-router-dom';
-import { Loader2 } from 'lucide-react';
+import { Zap, Eye, EyeOff } from 'lucide-react';
 
 const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  
+
   const { login } = useAuth();
   const navigate = useNavigate();
 
@@ -20,74 +24,103 @@ const Login = () => {
       await login(email, password);
       navigate('/');
     } catch (err) {
-      setError(err.response?.data?.message || 'Login failed');
+      setError(err.response?.data?.message || 'Login failed. Please check your credentials.');
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
-      {/* Background Gradients */}
-      <div className="absolute top-[-10%] left-[-10%] w-96 h-96 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob"></div>
-      <div className="absolute top-[20%] right-[-10%] w-96 h-96 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob animation-delay-2000"></div>
-      <div className="absolute bottom-[-20%] left-[20%] w-96 h-96 bg-pink-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob animation-delay-4000"></div>
+    <div className="min-h-screen flex items-center justify-center p-4 bg-background-light dark:bg-background-dark relative overflow-hidden">
+      {/* Animated blobs */}
+      <div className="absolute -top-32 -left-32 w-96 h-96 bg-purple-500/20 dark:bg-purple-700/20 rounded-full blur-3xl animate-float" />
+      <div className="absolute top-1/3 -right-32 w-96 h-96 bg-cyan-500/15 dark:bg-cyan-700/15 rounded-full blur-3xl animate-float" style={{ animationDelay: '1.5s' }} />
+      <div className="absolute -bottom-32 left-1/3 w-80 h-80 bg-violet-500/15 dark:bg-violet-700/15 rounded-full blur-3xl animate-float" style={{ animationDelay: '3s' }} />
 
-      <div className="w-full max-w-md glass dark:glass-dark p-8 rounded-3xl shadow-2xl relative z-10 transition-all duration-300">
+      <div className="w-full max-w-md glass dark:glass-dark p-8 rounded-3xl shadow-2xl relative z-10 animate-scale-in">
+
+        {/* Logo */}
         <div className="text-center mb-8">
-          <div className="flex justify-center mb-4">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-tr from-purple-600 to-blue-500 flex items-center justify-center shadow-lg">
-              <span className="text-white font-bold text-2xl tracking-tighter">L</span>
+          <Link to="/" className="inline-flex items-center gap-2.5 mb-6">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-brand flex items-center justify-center shadow-glow-purple">
+              <Zap className="w-6 h-6 text-white" fill="white" />
             </div>
-          </div>
-          <h2 className="text-3xl font-bold mb-2">Welcome Back</h2>
-          <p className="text-gray-500 dark:text-gray-400">Enter your details to access your loops.</p>
+            <span className="font-black text-2xl tracking-tight text-gradient">loop</span>
+          </Link>
+          <h1 className="text-2xl font-black mb-1">Welcome back 👋</h1>
+          <p className="text-sm text-zinc-500 dark:text-zinc-400">Sign in to keep your streaks alive.</p>
         </div>
 
+        {/* Error */}
         {error && (
-          <div className="mb-6 p-4 rounded-xl bg-red-100/50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 text-sm">
+          <div className="mb-5 px-4 py-3 rounded-xl bg-danger/10 border border-danger/20 text-danger text-sm font-medium animate-fade-in">
             {error}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium mb-2 opacity-80">Email</label>
+            <label htmlFor="email" className="label">Email</label>
             <input
+              id="email"
               type="email"
               required
-              className="w-full px-4 py-3 rounded-xl bg-white/50 dark:bg-black/20 border border-gray-200 dark:border-white/10 focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none transition-all"
+              autoComplete="email"
               placeholder="you@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              className="input"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-2 opacity-80">Password</label>
-            <input
-              type="password"
-              required
-              className="w-full px-4 py-3 rounded-xl bg-white/50 dark:bg-black/20 border border-gray-200 dark:border-white/10 focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none transition-all"
-              placeholder="••••••••"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
+            <div className="flex items-center justify-between mb-1.5">
+              <label htmlFor="password" className="label mb-0">Password</label>
+              <Link to="/forgot-password" className="text-xs text-primary dark:text-primary-light hover:underline font-medium">
+                Forgot password?
+              </Link>
+            </div>
+            <div className="relative">
+              <input
+                id="password"
+                type={showPassword ? 'text' : 'password'}
+                required
+                autoComplete="current-password"
+                placeholder="••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="input pr-11"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((p) => !p)}
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-300"
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
           </div>
 
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full py-3 px-4 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white rounded-xl font-semibold shadow-lg shadow-purple-500/30 transform transition-all hover:-translate-y-0.5 active:translate-y-0 flex justify-center items-center"
+            className="btn-gradient w-full py-3 text-base mt-2"
           >
-            {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Sign In'}
+            {isLoading ? (
+              <span className="inline-flex items-center gap-2">
+                <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                Signing in...
+              </span>
+            ) : (
+              'Sign In'
+            )}
           </button>
         </form>
 
-        <p className="mt-8 text-center text-sm opacity-80">
+        <p className="mt-6 text-center text-sm text-zinc-500 dark:text-zinc-400">
           Don't have an account?{' '}
-          <Link to="/signup" className="text-purple-600 dark:text-purple-400 font-semibold hover:underline">
-            Sign up
+          <Link to="/signup" className="text-primary dark:text-primary-light font-semibold hover:underline">
+            Create one free
           </Link>
         </p>
       </div>
