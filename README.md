@@ -40,5 +40,5 @@ Follow these steps to get a local copy up and running on your machine.
 
 ### 1. Clone the repository
 ```bash
-git clone https://github.com/your-username/loopin.git
+git clone https://github.com/nirdeshhhh/LoopIn.git
 cd loopin
